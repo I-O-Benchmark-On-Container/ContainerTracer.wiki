@@ -1,1 +1,0 @@
-`README.md`에서 다루지 못한 상세한 ContainerTracer의 내용을 포함합니다.
