@@ -17,6 +17,8 @@ Q_DEPTH=32 # CPU 갯수와 동일
 NR_THREAD=2
 SCHEDULER="bfq"
 
+FIN=3
+
 # 현재 디렉터리가 프로젝트의 루트 디렉터리라고 가정합니다.
 libc = ctypes.CDLL(LIB_PATH)
 
@@ -133,7 +135,7 @@ if __name__ == "__main__":
                 data = data.decode()
                 current = json.loads(data)
                 pprint.pprint(current)
-                if current["data"]["type"] == 3:
+                if current["data"]["type"] == FIN:
                     remain_set.remove(key)
             if len(remain_set) == 0:
                 break
