@@ -1,13 +1,25 @@
 파이썬에서 `librunner.so`의 실행은 아래와 같은 방식으로 진행을 하면 됩니다.
 
 ```python
-import os
+#!/usr/bin/python3
+
+import os, sys
+import copy
 import ctypes
 import threading
 import json
+import pprint
+
+LIB_PATH="./librunner.so"
+TRACE_REPLAY_PATH="./trace-replay"
+BLK_DEVICE_PATH="nvme0n1" # /dev/ 붙이지 말 것!!!
+RUNNING_TIME=10
+Q_DEPTH=32 # CPU 갯수와 동일
+NR_THREAD=2
+SCHEDULER="bfq"
 
 # 현재 디렉터리가 프로젝트의 루트 디렉터리라고 가정합니다.
-libc = ctypes.CDLL("./build/release/librunner.so")
+libc = ctypes.CDLL(LIB_PATH)
 
 # libc는 전역 변수로 선언되므로 접근 시에 Lock을 설정해줘야 합니다.
 lock = threading.Lock()
@@ -54,55 +66,91 @@ def free():  # 쓰레드로 실행해도 됩니다.
 
 
 if __name__ == "__main__":
-    sample = """
-{
-   "driver":"trace-replay",
-   "setting":{
-      "trace_replay_path":"./build/release/trace-replay",
-      "device":"sdb",
-      "nr_tasks":4,
-      "time":5,
-      "q_depth":32,
-      "nr_thread":2,
-      "prefix_cgroup_name":"tester.trace.",
-      "scheduler":"none",
-      "task_option":[
-         {
-            "cgroup_id":"cgroup-1",
-            "weight":100,
-            "trace_data_path":"./sample/sample1.dat",
-         },
-         {
-            "cgroup_id":"cgroup-2",
-            "weight":250,
-            "trace_data_path":"./sample/sample2.dat",
-         },
-         {
-            "cgroup_id":"cgroup-3",
-            "weight":500,
-            "trace_data_path":"./sample/sample1.dat",
-         },
-         {
-            "cgroup_id":"cgroup-4",
-            "weight":1000,
-            "trace_data_path":"rand_read",
-            "wss":128,
-            "utilization":10,
-            "iosize":4
-         },
-      ]
-   }
-}
-    """
+    if os.getuid() != 0:
+        print("반드시 superuser로 실행시켜야 합니다.")
+        sys.exit(0)
 
-    init(sample)
+    config = {
+       "driver":"trace-replay",
+       "setting":{
+          "trace_replay_path":None,
+          "device":None,
+          "nr_tasks":4,
+          "time":None,
+          "q_depth":None,
+          "nr_thread":None,
+          "prefix_cgroup_name":"tester.trace.",
+          "scheduler":"{}",
+          "task_option":[
+             {
+                "cgroup_id":"cgroup-1",
+                "weight":100,
+                "trace_data_path":"rand_mixed",
+                "wss":128,
+                "utilization":10,
+                "iosize":4
+             },
+             {
+                "cgroup_id":"cgroup-2",
+                "weight":250,
+                "trace_data_path":"rand_mixed",
+                "wss":128,
+                "utilization":10,
+                "iosize":4
+             },
+             {
+                "cgroup_id":"cgroup-3",
+                "weight":500,
+                "trace_data_path":"rand_mixed",
+                "wss":128,
+                "utilization":10,
+                "iosize":4
+             },
+             {
+                "cgroup_id":"cgroup-4",
+                "weight":1000,
+                "trace_data_path":"rand_mixed",
+                "wss":128,
+                "utilization":10,
+                "iosize":4
+             },
+          ]
+       }
+    }
+    config['setting']['trace_replay_path'] = TRACE_REPLAY_PATH
+    config['setting']['device'] = BLK_DEVICE_PATH
+    config['setting']['time'] = RUNNING_TIME
+    config['setting']['q_depth'] = Q_DEPTH
+    config['setting']['nr_thread'] = NR_THREAD
+    config['setting']['scheduler'] = SCHEDULER
 
-    while True:
-        data = get_interval_result("cgroup-1")
-        data = data.decode()
-        current = json.loads(data)
-        print(str(current))
-        if current["data"]["type"] == 3:
-            break
-    free()
+    pprint.pprint(config)
+
+    is_run = input("\n\n[중요] /dev/{}의 파일 시스템을 붕괴시킬 수 있습니다. 정말 실행시키길 원하시나요?(Y/n)".format(config['setting']['device']))
+    if is_run == 'Y':
+        init(str(config))
+
+        key_set = set(['cgroup-1', 'cgroup-2', 'cgroup-3', 'cgroup-4'])
+        remain_set = copy.copy(key_set)
+        while True:
+            current = copy.copy(remain_set)
+            for key in current:
+                data = get_interval_result(key)
+                data = data.decode()
+                current = json.loads(data)
+                pprint.pprint(current)
+                if current["data"]["type"] == 3:
+                    remain_set.remove(key)
+            if len(remain_set) == 0:
+                break
+
+        for key in key_set:
+            data = get_total_result(key)
+            data = data.decode()
+            current = json.loads(data)
+            pprint.pprint(current)
+
+        free()
+    else:
+        print("종료합니다...")
 ```
