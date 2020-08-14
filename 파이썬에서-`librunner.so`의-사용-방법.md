@@ -6,7 +6,6 @@
 import os, sys
 import copy
 import ctypes
-import threading
 import json
 import pprint
 
@@ -20,11 +19,6 @@ SCHEDULER="bfq"
 
 # 현재 디렉터리가 프로젝트의 루트 디렉터리라고 가정합니다.
 libc = ctypes.CDLL(LIB_PATH)
-
-# libc는 전역 변수로 선언되므로 접근 시에 Lock을 설정해줘야 합니다.
-lock = threading.Lock()
-ticket = 0
-
 
 def init(json):  # 쓰레드로 실행하면 안됩니다.
     ret = libc.runner_init(json.encode())
