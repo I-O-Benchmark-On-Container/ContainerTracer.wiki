@@ -2,7 +2,7 @@ Runner에 driver 추가하는 방법은 아래와 같이 진행해주시길 바�
 
 # 드라이버 생성 준비 절차
 
-**"드라이버 생성 준비 절차"**에서는 드라이버를 위한 폴더 및 파일을 생성하는 절차에 관해서 기술합니다.
+**드라이버 생성 준비 절차**에서는 드라이버를 위한 폴더 및 파일을 생성하는 절차에 관해서 기술합니다.
 
 1. 먼저, `runner/driver`와 `include/driver`의 하위 폴더로 `bench-driver`라는 폴더를 만들어줍니다.
 2. 그리고 `include/driver/bench-driver`에는 `bench-driver.h` 파일을 만들어주고, `runner/driver/bench-driver`에는 `bench-driver.c`를 만들어줍니다.
