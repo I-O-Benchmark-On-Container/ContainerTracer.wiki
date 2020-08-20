@@ -1,6 +1,6 @@
 > 최종 확인: 2020년 8월 20일 16시 51분
 
-확인은 아래의 명령어로 수행했습니다.
+[flawfinder](https://dwheeler.com/flawfinder/)와 아래 명령을 사용하여 확인을 진행했습니다.
 
 ```bash
 find -name '*.[ch]' -print0 | xargs -0 flawfinder
