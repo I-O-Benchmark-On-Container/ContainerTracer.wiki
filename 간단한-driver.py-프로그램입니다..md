@@ -1,4 +1,4 @@
-`librunner.so`를 실행시키는 간단한 driver.py 프로그램은 아래와 같이 작성할 수 있습니다.
+`librunner.so`를 실행시키는 간단한 driver.py 프로그램은 아래와 같이 작성할 수 있습니다. **설정 내용은 반드시 자신의 환경에 맞게 주석을 삭제하고 수정해주시길 바랍니다.**
 
 ```python
 #!/usr/bin/python3
