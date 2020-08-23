@@ -7,3 +7,4 @@ Container Tracer에 관련된 부차적인 정보가 들어있는 위키입니�
 3. [CC(Cyclomatic Complexity) 확인 결과 자료](https://github.com/I-O-Benchmark-On-Container/ContainerTracer/wiki/3.-CC(Cyclomatic-Complexity)-%ED%99%95%EC%9D%B8-%EA%B2%B0%EA%B3%BC-%EC%9E%90%EB%A3%8C)
 4. [Runner에 driver를 추가하는 방법](https://github.com/I-O-Benchmark-On-Container/ContainerTracer/wiki/4.-Runner%EC%97%90-driver%EB%A5%BC-%EC%B6%94%EA%B0%80%ED%95%98%EB%8A%94-%EB%B0%A9%EB%B2%95)
 5. [드라이버 리스트](https://github.com/I-O-Benchmark-On-Container/ContainerTracer/wiki/5.-%EB%93%9C%EB%9D%BC%EC%9D%B4%EB%B2%84-%EB%A6%AC%EC%8A%A4%ED%8A%B8)
+6. [C 코드의 메모리 누수 확인 방법](https://github.com/I-O-Benchmark-On-Container/ContainerTracer/wiki/6.-C-%EC%BD%94%EB%93%9C%EC%9D%98-%EB%A9%94%EB%AA%A8%EB%A6%AC-%EB%88%84%EC%88%98-%EB%82%B4%EC%97%AD-%ED%99%95%EC%9D%B8-%EB%B0%A9%EB%B2%95)
